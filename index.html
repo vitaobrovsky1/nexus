@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS | Digital Universe</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Inter:wght@400;500;700;800&display=swap');
+:root{
+ --bg:#050610;--panel:#0d1020;--purple:#a879ff;
+ --cyan:#50eaff;--muted:#929ab4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:white;font-family:Inter,sans-serif;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:-2}
+body:before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 15% 20%,#5523a42b,transparent 45%),radial-gradient(ellipse at 85% 75%,#006a8a25,transparent 45%);
+}
+nav{
+ height:75px;display:flex;align-items:center;justify-content:space-between;
+ padding:0 7%;position:sticky;top:0;z-index:20;
+ background:#070914df;backdrop-filter:blur(20px);
+ border-bottom:1px solid #ffffff13;
+}
+.logo{font:900 22px Orbitron;letter-spacing:5px}
+.logo span{color:var(--purple)}
+.navright{display:flex;align-items:center;gap:24px}
+.navright a{color:#9ba2bc;text-decoration:none;font-size:11px;letter-spacing:2px}
+.status{color:#58ffc1;font-size:10px;letter-spacing:2px}
+main{max-width:1150px;margin:auto;padding:85px 25px}
+.hero{text-align:center;padding:30px 0 75px}
+.eyebrow{font-size:11px;letter-spacing:5px;color:var(--cyan)}
+h1{
+ font:900 clamp(60px,12vw,125px) Orbitron;
+ letter-spacing:-5px;margin:20px 0;
+ background:linear-gradient(100deg,#fff,#b48aff,#50eaff);
+ -webkit-background-clip:text;color:transparent;
+ filter:drop-shadow(0 0 30px #9b74ff44);
+}
+.desc{max-width:620px;margin:auto;color:var(--muted);font-size:15px;line-height:1.9}
+.clock{font:600 clamp(35px,8vw,60px) Orbitron;color:var(--cyan);margin-top:45px;text-shadow:0 0 25px #50eaff66}
+.date{font-size:11px;letter-spacing:3px;color:#777f9b;margin-top:12px}
+.btn{
+ padding:14px 22px;border:1px solid #a879ff77;
+ border-radius:8px;color:white;background:#a879ff20;
+ cursor:pointer;font-weight:700;letter-spacing:1px;transition:.3s;
+}
+.btn:hover{background:#a879ff45;box-shadow:0 0 25px #a879ff44;transform:translateY(-3px)}
+.actions{display:flex;justify-content:center;gap:13px;margin-top:30px;flex-wrap:wrap}
+.line{height:1px;background:linear-gradient(90deg,transparent,#a879ff,#50eaff,transparent);margin:35px 0 60px}
+.heading{font:600 19px Orbitron;letter-spacing:3px;margin-bottom:25px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{
+ position:relative;overflow:hidden;padding:27px;min-height:200px;
+ border:1px solid #ffffff17;border-radius:15px;
+ background:linear-gradient(145deg,#ffffff0d,#ffffff03);
+ cursor:pointer;transition:.35s;
+}
+.card:hover{transform:translateY(-7px);border-color:#a879ff;box-shadow:0 15px 40px #8755d522}
+.card .icon{font-size:34px}
+.card h3{font-size:15px;margin:20px 0 10px;letter-spacing:1px}
+.card p{font-size:13px;color:var(--muted);line-height:1.7}
+.card small{display:block;color:var(--cyan);margin-top:20px;font-size:10px;letter-spacing:2px}
+#view{min-height:550px;animation:show .4s ease}
+@keyframes show{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+.back{margin-bottom:35px}
+.view-icon{font-size:65px;margin-bottom:20px}
+.view-title{font:800 clamp(30px,7vw,65px) Orbitron;margin-bottom:20px}
+.view-desc{color:#a6aec4;line-height:1.9;max-width:700px}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-top:35px}
+.info{
+ background:#ffffff08;border:1px solid #ffffff16;border-radius:12px;padding:22px;
+}
+.info h3{color:var(--cyan);font-size:14px;margin-bottom:12px}
+.info p{font-size:13px;color:#a6aec4;line-height:1.8}
+.terminal{
+ margin-top:60px;background:#090c18;border:1px solid #50eaff33;
+ border-radius:15px;padding:25px;
+}
+.terminalhead{display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:#929ab4;margin-bottom:20px}
+.terminalhead span{color:#58ffc1}
+#output{font:13px/2 monospace;color:#50eaff;min-height:80px;overflow-wrap:anywhere}
+.terminalinput{display:flex;gap:10px;margin-top:20px}
+input{flex:1;min-width:0;background:#ffffff09;border:1px solid #ffffff20;border-radius:7px;padding:13px;color:white;outline:none}
+input:focus{border-color:var(--cyan)}
+.quote{text-align:center;font:17px Orbitron;line-height:2;padding:70px 10px;color:#aaa}
+.quote span{color:var(--purple)}
+footer{text-align:center;padding:30px;color:#565e78;font-size:10px;letter-spacing:3px;border-top:1px solid #ffffff12}
+[hidden]{display:none!important}
+@media(max-width:600px){
+ nav{padding:0 5%}.navright a{display:none}
+ main{padding:60px 18px}
+ h1{letter-spacing:-3px}
+ .status{font-size:8px}
+}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<nav>
+ <div class="logo">NEXUS<span>.</span></div>
+ <div class="navright">
+  <a href="#" onclick="home();return false">HOME</a>
+  <a href="#modules" onclick="home()">MODULES</a>
+  <div class="status">● SYSTEM ONLINE</div>
+ </div>
+</nav>
+
+<main>
+<section id="home">
+ <div class="hero">
+  <div class="eyebrow">YOUR PERSONAL DIGITAL UNIVERSE</div>
+  <h1>NEXUS</h1>
+  <p class="desc">Vstup do světa budoucnosti. Objevuj vesmír, technologie, vědu a tajemství. Tvoje vlastní digitální základna začíná právě zde.</p>
+  <div class="actions">
+   <button class="btn" onclick="document.getElementById('modules').scrollIntoView()">EXPLORE UNIVERSE ↓</button>
+   <button class="btn" onclick="randomFact()">SURPRISE ME ✦</button>
+  </div>
+  <div class="clock" id="clock">00:00:00</div>
+  <div class="date" id="date"></div>
+ </div>
+
+ <div class="line"></div>
+ <section id="modules">
+  <div class="heading">/ EXPLORE MODULES</div>
+  <div class="grid" id="cards"></div>
+ </section>
+
+ <section class="terminal">
+  <div class="terminalhead">NEXUS COMMAND CENTER <span>● CONNECTED</span></div>
+  <div id="output">> NEXUS system initialized.<br>> Type help to see available commands.</div>
+  <div class="terminalinput">
+   <input id="cmd" placeholder="Enter command..." onkeydown="if(event.key==='Enter')command()">
+   <button class="btn" onclick="command()">RUN</button>
+  </div>
+ </section>
+ <div class="quote">“THE FUTURE IS NOT WRITTEN.”<br><span>CREATE YOUR OWN REALITY.</span></div>
+</section>
+
+<section id="view" hidden>
+ <button class="btn back" onclick="home()">← BACK TO NEXUS</button>
+ <div id="content"></div>
+</section>
+</main>
+<footer>NEXUS DIGITAL UNIVERSE · 2026</footer>
+
+<script>
+const modules=[
+ {id:'space',icon:'🌌',name:'SPACE EXPLORER',desc:'Objev tajemství vesmíru.',intro:'Vesmír je obrovský prostor plný galaxií, hvězd, planet a fascinujících jevů.',items:[
+ ['☀️ Slunce','Naše hvězda, která dodává Zemi světlo a energii.'],
+ ['🪐 Saturn','Plynný obr známý svými rozsáhlými prstenci.'],
+ ['🔴 Mars','Rudá planeta, kterou vědci intenzivně zkoumají.'],
+ ['🌑 Černé díry','Oblasti vesmíru s gravitací tak silnou, že z nich neunikne ani světlo.']
+ ]},
+ {id:'tech',icon:'⚡',name:'TECHNOLOGY',desc:'Technologie budoucnosti.',intro:'Technologie mění způsob, jakým žijeme, komunikujeme a objevujeme svět.',items:[
+ ['🤖 AI','Umělá inteligence pomáhá analyzovat data a řešit složité úkoly.'],
+ ['🦾 Robotika','Roboti pomáhají lidem ve výrobě, výzkumu i medicíně.'],
+ ['🚀 Kosmické technologie','Moderní technologie umožňují zkoumat vzdálené kouty vesmíru.'],
+ ['🥽 Virtuální realita','Digitální prostředí, do kterého můžeš virtuálně vstoupit.']
+ ]},
+ {id:'mind',icon:'🧠',name:'MIND LAB',desc:'Věda, nápady a inspirace.',intro:'Lidský mozek je neuvěřitelně složitý. Tady začíná cesta za poznáním.',items:[
+ ['🧬 DNA','Obsahuje genetické informace živých organismů.'],
+ ['⚛️ Atomy','Základní stavební jednotky běžné hmoty.'],
+ ['🌈 Světlo','Elektromagnetické záření, které nám umožňuje vidět svět.'],
+ ['🧠 Paměť','Mozek ukládá a zpracovává informace různými způsoby.']
+ ]},
+ {id:'unknown',icon:'🔮',name:'THE UNKNOWN',desc:'Záhady a zajímavé objevy.',intro:'Náš svět stále ukrývá otázky, na které vědci hledají odpovědi.',items:[
+ ['🌊 Hlubiny oceánů','Podmořský svět obsahuje mnoho dosud málo prozkoumaných oblastí.'],
+ ['🗿 Starověké civilizace','Archeologie odhaluje, jak žili lidé před tisíci lety.'],
+ ['🌠 Exoplanety','Planety obíhající kolem jiných hvězd než Slunce.'],
+ ['📡 Vesmírné signály','Astronomové zkoumají signály z vesmíru a jejich původ.']
+ ]}
+];
+
+const cards=document.getElementById('cards');
+modules.forEach(m=>{
+ const c=document.createElement('article');
+ c.className='card';c.tabIndex=0; c.setAttribute('role','button');
+ c.innerHTML=`<div class="icon">${m.icon}</div><h3>${m.name}</h3><p>${m.desc}</p><small>OPEN MODULE →</small>`;
+ c.onclick=()=>openModule(m.id);
+ c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openModule(m.id)}};
+ cards.appendChild(c);
+});
+
+function openModule(id){
+ const m=modules.find(x=>x.id===id);
+ document.getElementById('home').hidden=true;
+ document.getElementById('view').hidden=false;
+ document.getElementById('content').innerHTML=`
+ <div class="view-icon">${m.icon}</div>
+ <div class="eyebrow">NEXUS / KNOWLEDGE DATABASE</div>
+ <h1 class="view-title">${m.name}</h1>
+ <p class="view-desc">${m.intro}</p>
+ <div class="info-grid">
+ ${m.items.map(item=>`<article class="info"><h3>${item[0]}</h3><p>${item[1]}</p></article>`).join('')}
+ </div>`;
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function home(){
+ document.getElementById('view').hidden=true;
+ document.getElementById('home').hidden=false;
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function updateClock(){
+ const d=new Date();
+ document.getElementById('clock').textContent=d.toLocaleTimeString('cs-CZ');
+ document.getElementById('date').textContent=d.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+}
+updateClock();setInterval(updateClock,1000);
+
+const facts=[
+ 'Vesmír se neustále rozpíná.',
+ 'Na Saturnu a Jupiteru pravděpodobně existuje déšť diamantů.',
+ 'Světlo ze Slunce letí k Zemi přibližně osm minut.',
+ 'Na Zemi existují organismy, které přežívají extrémní podmínky.',
+ 'Naše galaxie obsahuje obrovské množství hvězd.'
+];
+function randomFact(){
+ alert('✦ NEXUS DISCOVERY ✦\n\n'+facts[Math.floor(Math.random()*facts.length)]);
+}
+function command(){
+ const input=document.getElementById('cmd');
+ const out=document.getElementById('output');
+ const c=input.value.trim().toLowerCase();
+ if(!c)return;
+ const responses={
+  help:'Příkazy: help, time, date, space, tech, mind, unknown, home, clear',
+  time:new Date().toLocaleTimeString('cs-CZ'),
+  date:new Date().toLocaleDateString('cs-CZ'),
+  space:'Opening SPACE EXPLORER...',
+  tech:'Opening TECHNOLOGY...',
+  mind:'Opening MIND LAB...',
+  unknown:'Opening THE UNKNOWN...',
+  home:'Returning to home...'
+ };
+ if(c==='clear'){out.innerHTML='> Terminal cleared.';input.value='';return}
+ if(['space','tech','mind','unknown'].includes(c)){
+  openModule(c);
+ }
+ if(c==='home')home();
+ out.innerHTML+=' <br>> '+escapeHTML(c)+'<br>> '+(responses[c]||'Unknown command. Type help.');
+ input.value='';
+}
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// Animated starfield
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let stars=[];
+function resize(){
+ canvas.width=innerWidth;canvas.height=innerHeight;
+ stars=Array.from({length:130},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.5+.3,s:Math.random()*.4+.1}));
+}
+function draw(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ for(const s of stars){
+  s.y+=s.s;if(s.y>canvas.height){s.y=0;s.x=Math.random()*canvas.width}
+  ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+  ctx.fillStyle='rgba(190,180,255,.7)';ctx.fill();
+ }
+ requestAnimationFrame(draw);
+}
+resize();draw();addEventListener('resize',resize);
+</script>
+</body>
+</html>
